@@ -363,14 +363,21 @@
     const id = decodeURIComponent(String(hash).replace(/^#/, ''));
     return id ? slides.findIndex(s => s.id === id) : -1;
   };
-  // with a detail open, → closes it and goes on, ← only closes it
+  // with a detail open, → closes it and goes on, ← only closes it.
+  // At the ends of the show, past the last build of the last slide or before the first slide as it opens, a press
+  // changes nothing on the slide: the edge of the window it points to glows once, and the button for it is dimmed
+  const atStart = () => det < 0 && !builds(slides[i]).some(stepOn) && seek(i - 1, -1) === i;
+  const atEnd = () => det < 0 && builds(slides[i]).every(stepOn) && seek(i + 1, 1) === i;
   function next() {
     clearTimeout(autoTimer);
-    if (det >= 0) {
+    const closed = det >= 0;
+    if (closed) {
       det = -1;
       drawDetails();
       drawNotes();
     }
+    // closing a detail on the last build of the deck is the step of this press
+    if (atEnd()) return closed ? sync() : edge('end');
     const b = builds(slides[i]).find(st => !stepOn(st));
     b ? setStep(b, true) : show(seek(i + 1, 1));
     sync();
@@ -378,9 +385,28 @@
   function prev() {
     clearTimeout(autoTimer);
     if (det >= 0) return setDetail(-1);
+    if (atStart()) return edge('start');
     const on = builds(slides[i]).filter(stepOn);
     on.length ? setStep(on.pop(), false) : show(seek(i - 1, -1), true);
     sync();
+  }
+  // the glow on the edge of the deck window, made the first time; never in the edit view, the file or print
+  let edgeEl = null;
+  function edge(side) {
+    if (mode !== 'deck' || editing) return;
+    edgeEl ||= document.body.appendChild(Object.assign(document.createElement('div'), { id: 'deck-edge' }));
+    edgeEl.dataset.side = side;
+    edgeEl.getAnimations().forEach(a => a.cancel());
+    // for reduced motion it shows and goes without a fade
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    edgeEl.animate(still ? [{ opacity: 1 }, { opacity: 1 }] : [{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }],
+      { duration: still ? 500 : 700, easing: 'ease-out' });
+  }
+  // the back and forward buttons of the slide view and of the presenter view are dimmed at the ends of the show
+  function drawEnds() {
+    const [back, fwd] = mode === 'deck' ? ['#deck-controls .c-back', '#deck-controls .c-fwd'] : ['.p-back', '.p-fwd'];
+    document.querySelector(back)?.setAttribute('aria-disabled', !editing && atStart());
+    document.querySelector(fwd)?.setAttribute('aria-disabled', !editing && atEnd());
   }
   // show slide n with its first k builds on, or all of them when k < 0, and its d-th detail open (presenter and view windows)
   function apply(n, k, d = -1) {
@@ -389,6 +415,7 @@
   }
   // deck: tell an open presenter window where we are, slide i with k builds on and detail d open
   function sync() {
+    if (mode === 'deck') drawEnds();
     if (mode !== 'deck' || !presenterWin || presenterWin.closed) return;
     const k = builds(slides[i]).filter(stepOn).length;
     presenterWin.postMessage({ deck: 'state', i, k, d: det, lang: cur, theme }, '*');
@@ -408,6 +435,7 @@
       : { deck: 'view', i: after, k: slides[after].dataset.auto !== undefined ? -1 : 0, lang: cur, theme }, '*');
     pv.label.textContent = nextBuild ? 'Next build' : 'Next slide';
     pv.end.hidden = nextBuild || after !== i;
+    drawEnds();
     pv.count.textContent = skips(slides[i]) ? 'Skipped slide' : `Slide ${all.indexOf(slides[i]) + 1} of ${all.length}`;
     pv.left.textContent = d >= 0 ? 'A detail is open: → closes it and goes on' : left > 0 ? `${left} build${left > 1 ? 's' : ''} left on this slide` : '';
   }
@@ -650,7 +678,9 @@
     i = asked;
     history.replaceState(history.state, '', location.href.split('#')[0]);
   }
-  show(asked >= 0 || store.get(EDIT_KEY) ? i : land());
+  // A ?view pane shows no slide until its window sends the one to show: the slide it would find in sessionStorage is the
+  // deck's, which it shares, so every thumbnail would show the deck's current slide until it has loaded
+  if (mode !== 'view') show(asked >= 0 || store.get(EDIT_KEY) ? i : land());
   // a # typed in the address of the open deck is no reload: show that slide too, then drop the # again
   if (mode === 'deck') addEventListener('hashchange', () => {
     const to = slideNamed(location.hash);
@@ -724,6 +754,7 @@
         .p-ctl{display:flex;align-items:center;gap:8px;padding:3px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
         #presenter .p-ctl button{width:34px;height:34px;border-radius:2px;background:none}
         #presenter .p-ctl button:hover{background:rgba(255,255,255,.12)}
+        #presenter .p-ctl button[aria-disabled="true"]{opacity:.35}
         .p-count{font:500 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums}
         .p-left{color:#8F8F8A;font-size:13px}
         .p-side{grid-area:side;display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -857,6 +888,7 @@
       // the show does not open a skipped detail: one open here closes
       drawDetails();
       drawNotes();
+      drawEnds();
     }
   }
   function editCss() {
@@ -2291,7 +2323,7 @@
   function serialize(change) {
     const copy = bare(document.documentElement);
     change?.(copy);
-    copy.querySelectorAll('#notes, #deck-controls, #edit-bar, #edit-rail, #edit-status, #edit, #edit-ask, #edit-layer, #edit-layouts, #edit-copy, #edit-css, .slide > .counter:last-child, .detail > .detail-close:last-child, .detail-page').forEach(n => n.remove());
+    copy.querySelectorAll('#notes, #deck-controls, #deck-edge, #edit-bar, #edit-rail, #edit-status, #edit, #edit-ask, #edit-layer, #edit-layouts, #edit-copy, #edit-css, .slide > .counter:last-child, .detail > .detail-close:last-child, .detail-page').forEach(n => n.remove());
     copy.querySelectorAll('.slide.current').forEach(s => s.classList.remove('current'));
     copy.querySelectorAll('.detail.open').forEach(x => x.classList.remove('open'));
     copy.querySelectorAll('[data-detail][aria-expanded]').forEach(o => o.removeAttribute('aria-expanded'));

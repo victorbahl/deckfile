@@ -78,6 +78,8 @@ const CONTROLS = `<section class="slide">
 // the first, the middle and the last slide are skipped
 const SKIPPING = ['A', 'B', 'C', 'D', 'E'].map((h, k) => `<section class="slide"${k % 2 ? '' : ' data-skip'}>\n  <h2>${h}</h2>\n</section>`).join('\n\n');
 const FOUR = ['A', 'B', 'C', 'D'].map(h => `<section class="slide">\n  <h2>${h}</h2>\n  <p>Text ${h}</p>\n</section>`).join('\n\n');
+// a first and a last slide that both have builds
+const ENDS = ['A', 'B'].map(h => `<section class="slide">\n  <h2>${h}</h2>\n  <p class="build">One</p>\n  <p class="build">Two</p>\n</section>`).join('\n\n');
 // an agenda that links to its parts, the last one with builds
 const LINKED = `<section class="slide">\n  <h2>Agenda</h2>\n  <ol><li><a href="#part-2">Two</a></li><li><a href="#part-3">Three</a></li></ol>\n</section>\n\n` +
   `<section class="slide" id="part-2">\n  <h2>Two</h2>\n</section>\n\n` +
@@ -179,10 +181,14 @@ async function openKnown(page) {
   await page.keyboard.press('e');
   await expect(page.locator('#edit')).toBeVisible();
 }
-async function openOnly(page, slides) {
+// the deck under test with only these slides, in the slide view
+async function showOnly(page, slides) {
   const html = readFileSync(deck, 'utf8').replace(/<div id="stage">[\s\S]*?<\/div>\s*<script data-deck="engine">/,
     `<div id="stage">\n\n${slides}\n\n</div>\n\n<script data-deck="engine">`);
   await page.goto(pathToFileURL(tempFile(html)).href);
+}
+async function openOnly(page, slides) {
+  await showOnly(page, slides);
   await page.keyboard.press('e');
   await expect(page.locator('#edit')).toBeVisible();
 }
@@ -334,6 +340,65 @@ test.describe('slide view', () => {
     expect(await current(page)).toBe(n - 1);
     await page.keyboard.press('Home');
     expect(await current(page)).toBe(0);
+  });
+
+  test('at the ends of the show a press changes nothing on the slide: the edge glows once and the button is dimmed', async ({ page }) => {
+    await fakeDialog(page);
+    await showOnly(page, ENDS);
+    const edge = () => page.evaluate(() => {
+      const e = document.getElementById('deck-edge');
+      return e && { side: e.dataset.side, glowing: e.getAnimations().length > 0 };
+    });
+    // every change of an attribute on the slides, their builds included, from here on
+    const watch = () => page.evaluate(() => {
+      window.changed = [];
+      new MutationObserver(r => window.changed.push(...r.map(m => m.attributeName))).observe(document.getElementById('stage'), { attributes: true, subtree: true });
+    });
+    const back = page.locator('#deck-controls .c-back'), fwd = page.locator('#deck-controls .c-fwd');
+    expect(await edge()).toBeNull();
+    await expect(back).toHaveAttribute('aria-disabled', 'true');
+    await expect(fwd).toHaveAttribute('aria-disabled', 'false');
+
+    // the start: ← on the first slide as it opens does not show its builds
+    await watch();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('PageUp');
+    expect(await current(page)).toBe(0);
+    expect(await builtOn(page)).toBe(0);
+    expect(await page.evaluate(() => window.changed)).toEqual([]);
+    expect(await edge()).toEqual({ side: 'start', glowing: true });
+    await expect.poll(edge).toEqual({ side: 'start', glowing: false });
+
+    // the end: past the last build of the last slide, no key or click hides the builds to show them again
+    await page.keyboard.press('ArrowRight');
+    await expect(back).toHaveAttribute('aria-disabled', 'false');
+    await page.keyboard.press('End');
+    expect(await builtOn(page)).toBe(2);
+    await expect(fwd).toHaveAttribute('aria-disabled', 'true');
+    await watch();
+    for (const key of ['ArrowRight', ' ', 'PageDown']) await page.keyboard.press(key);
+    await page.mouse.click(1400, 450);
+    expect(await current(page)).toBe(1);
+    expect(await builtOn(page)).toBe(2);
+    expect(await page.evaluate(() => window.changed)).toEqual([]);
+    expect(await edge()).toEqual({ side: 'end', glowing: true });
+    await expect.poll(edge).toEqual({ side: 'end', glowing: false });
+    // one build back, and → goes on as before
+    await page.keyboard.press('ArrowLeft');
+    await expect(fwd).toHaveAttribute('aria-disabled', 'false');
+    await page.keyboard.press('ArrowRight');
+    expect(await builtOn(page)).toBe(2);
+
+    // for reduced motion the glow shows and goes without a fade
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.keyboard.press('ArrowRight');
+    expect(await page.evaluate(() => document.getElementById('deck-edge').getAnimations()[0].effect.getKeyframes().map(k => k.opacity))).toEqual(['1', '1']);
+    // not in print, and not in the file
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#deck-edge')).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+    await page.keyboard.press('e');
+    expect(await save(page)).not.toContain('id="deck-edge"');
   });
 
   test('data-auto reveals the builds by themselves, and a key takes over', async ({ page }) => {
@@ -739,6 +804,20 @@ test.describe('presenter view', () => {
     await expect(pv.locator('.p-end')).toBeVisible();
   });
 
+  test('the presenter view dims its back and forward buttons at the ends of the show', async ({ page }) => {
+    await showOnly(page, ENDS);
+    const pv = await openPresenter(page);
+    const back = pv.locator('.p-back'), fwd = pv.locator('.p-fwd');
+    await expect(back).toHaveAttribute('aria-disabled', 'true');
+    await expect(fwd).toHaveAttribute('aria-disabled', 'false');
+    await pv.keyboard.press('End');
+    await expect(fwd).toHaveAttribute('aria-disabled', 'true');
+    await expect(back).toHaveAttribute('aria-disabled', 'false');
+    await pv.keyboard.press('ArrowRight');
+    await expect(pv.frameLocator('.p-cur iframe').locator('.slide.current .build.on')).toHaveCount(2);
+    expect(await builtOn(page)).toBe(2);
+  });
+
   test('the presenter view has no number for a skipped slide the show started on', async ({ page }) => {
     await openOnly(page, SKIPPING);
     await page.keyboard.press('ArrowUp');
@@ -972,6 +1051,25 @@ test.describe('edit view', () => {
     await page.reload();
     await expect(page.locator('#edit-bar')).toHaveCount(0);
     expect(await current(page)).toBe(1);
+  });
+
+  test('a thumbnail shows no slide until it is sent its own, never the slide the deck is on', async ({ page }) => {
+    // in each ?view pane, the heading of every slide it shows, in turn, as each change lands
+    await page.context().addInitScript(() => {
+      if (!new URLSearchParams(location.search).has('view')) return;
+      window.shown = [];
+      new MutationObserver(() => {
+        const h = document.querySelector('.slide.current h2')?.textContent;
+        if (h && h !== window.shown.at(-1)) window.shown.push(h);
+      }).observe(document, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+    });
+    await showOnly(page, FOUR);
+    await goTo(page, 3);
+    await page.keyboard.press('e');
+    const heads = ['A', 'B', 'C', 'D'];
+    for (const [n, h] of heads.entries()) await expect(thumbSlide(page, n).locator('h2')).toHaveText(h);
+    const frames = await page.locator('.e-thumb > .e-thumb-frame iframe').elementHandles();
+    expect(await Promise.all(frames.map(async f => (await f.contentFrame()).evaluate(() => window.shown)))).toEqual(heads.map(h => [h]));
   });
 
   test('edit mode leaves no chrome in print', async ({ page }) => {
