@@ -15,6 +15,10 @@
   `npx github:roaldnefs/deckfile update <this file>`. <style data-deck="theme"> is the theme and yours to change:
   set its tokens to brand the deck. CSS for this deck alone goes in the last <style>.
 
+  Write markup as a save from the edit view writes it, so that a save changes nothing else: SVG elements with end
+  tags (<path …></path>, not <path …/>), <tbody> in tables, &amp; in attribute values, and a value on attributes
+  without one (data-skip="", crossorigin="").
+
   Slides (this theme):
     <section class="slide">             light content slide; <div class="kicker"> names its part in the top margin
     <section class="slide title">       title card (icon logo)
@@ -31,8 +35,8 @@
   Keys: → to step through, S for the presenter view, E for the edit view; the full list is at the top of the engine script.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&amp;family=Geist+Mono:wght@400..600&amp;display=swap" rel="stylesheet">
 <style data-deck="engine">
 /*! deckfile v0.5.0 · engine styles · MIT License · https://github.com/roaldnefs/deckfile
   What the engine needs to place, show and print slides. The look of the slides is the theme's. */
@@ -290,11 +294,11 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   <div class="kicker"><span lang="en">Overview</span><span lang="fr">Vue d'ensemble</span></div>
   <h2><span lang="en">Everything is in one file</span><span lang="fr">Tout est dans un fichier</span></h2>
   <table class="keys" style="white-space:nowrap">
-    <tr class="build"><td style="width:540px"><code>&lt;style data-deck="engine"&gt;</code></td><td><span lang="en">Places, scales and prints the slides</span><span lang="fr">Place, met à l'échelle et imprime les slides</span></td><td class="small"><span lang="en">Replaced on update</span><span lang="fr">Remplacé à la mise à jour</span></td></tr>
+    <tbody><tr class="build"><td style="width:540px"><code>&lt;style data-deck="engine"&gt;</code></td><td><span lang="en">Places, scales and prints the slides</span><span lang="fr">Place, met à l'échelle et imprime les slides</span></td><td class="small"><span lang="en">Replaced on update</span><span lang="fr">Remplacé à la mise à jour</span></td></tr>
     <tr class="build"><td><code>&lt;style data-deck="theme"&gt;</code></td><td><span lang="en">Colours, fonts and slide layouts</span><span lang="fr">Couleurs, polices et mises en page</span></td><td class="small"><span lang="en">Yours to change</span><span lang="fr">À vous de le changer</span></td></tr>
     <tr class="build"><td><code>&lt;section class="slide"&gt;</code></td><td><span lang="en">One per slide, with its speaker notes</span><span lang="fr">Une par slide, avec ses notes</span></td><td class="small"><span lang="en">Yours to write</span><span lang="fr">À vous de l'écrire</span></td></tr>
     <tr class="build"><td><code>&lt;script data-deck="engine"&gt;</code></td><td><span lang="en">Keys, builds, presenter view, edit view</span><span lang="fr">Touches, builds, vue présentateur, édition</span></td><td class="small"><span lang="en">Replaced on update</span><span lang="fr">Remplacé à la mise à jour</span></td></tr>
-  </table>
+  </tbody></table>
   <div class="s-notes">
     <p lang="en">Open this file in a text editor and you will find these four parts, in this order, with one more style block after the theme for CSS of your own. Each press of → shows the next one.</p>
     <p lang="fr">Ouvrez ce fichier dans un éditeur : vous y trouverez ces quatre parties, dans cet ordre, avec un bloc de style de plus après le thème pour votre propre CSS. Chaque appui sur → montre la suivante.</p>
@@ -571,29 +575,29 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
     </div>
     <div class="window">
       <svg viewBox="0 0 960 600" role="img" aria-label="Drawing of the presenter view: timer on top, current slide on the left, next slide above the speaker notes on the right">
-        <rect width="960" height="600" fill="#111110"/>
+        <rect width="960" height="600" fill="#111110"></rect>
         <text x="26" y="45" fill="#F2F2EF" font-size="26" font-weight="500">08:42</text>
-        <rect x="112" y="21" width="28" height="28" rx="3" fill="#2A2A28"/><path d="M122 29v12M130 29v12" stroke="#F2F2EF" stroke-width="3" stroke-linecap="round"/>
-        <rect x="146" y="21" width="28" height="28" rx="3" fill="#2A2A28"/><path d="M154 35a6 6 0 1 0 2-4.5" fill="none" stroke="#F2F2EF" stroke-width="2" stroke-linecap="round"/>
+        <rect x="112" y="21" width="28" height="28" rx="3" fill="#2A2A28"></rect><path d="M122 29v12M130 29v12" stroke="#F2F2EF" stroke-width="3" stroke-linecap="round"></path>
+        <rect x="146" y="21" width="28" height="28" rx="3" fill="#2A2A28"></rect><path d="M154 35a6 6 0 1 0 2-4.5" fill="none" stroke="#F2F2EF" stroke-width="2" stroke-linecap="round"></path>
         <text x="934" y="42" text-anchor="end" fill="#8F8F8A" font-size="16" font-weight="500">10:24</text>
-        <rect x="26" y="96" width="584" height="329" rx="3" fill="#F7F6F2"/>
+        <rect x="26" y="96" width="584" height="329" rx="3" fill="#F7F6F2"></rect>
         <text x="62" y="128" fill="#C2310A" font-size="9" font-weight="500" letter-spacing="1" lang="en">01 · WRITE</text>
         <text x="62" y="128" fill="#C2310A" font-size="9" font-weight="500" letter-spacing="1" lang="fr">01 · ÉCRIRE</text>
-        <path d="M62 138.5h512M62 330.5h512M62 362.5h512M62 394.5h512" stroke="#111110" stroke-opacity=".16"/>
+        <path d="M62 138.5h512M62 330.5h512M62 362.5h512M62 394.5h512" stroke="#111110" stroke-opacity=".16"></path>
         <text x="62" y="182" fill="#111110" font-size="30" font-weight="600" letter-spacing="-1" lang="en">One idea per slide</text>
         <text x="62" y="182" fill="#111110" font-size="30" font-weight="600" letter-spacing="-1" lang="fr">Une idée par slide</text>
-        <rect x="62" y="342" width="150" height="9" rx="2" fill="#111110"/><rect x="62" y="374" width="120" height="9" rx="2" fill="#111110"/>
-        <rect x="208.5" y="476.5" width="220" height="42" rx="4" fill="none" stroke="#F2F2EF" stroke-opacity=".2"/>
-        <path d="M232 488l-9 10 9 10M404 488l9 10-9 10" fill="none" stroke="#F2F2EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="62" y="342" width="150" height="9" rx="2" fill="#111110"></rect><rect x="62" y="374" width="120" height="9" rx="2" fill="#111110"></rect>
+        <rect x="208.5" y="476.5" width="220" height="42" rx="4" fill="none" stroke="#F2F2EF" stroke-opacity=".2"></rect>
+        <path d="M232 488l-9 10 9 10M404 488l9 10-9 10" fill="none" stroke="#F2F2EF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
         <text x="318" y="502" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500" letter-spacing="1">SLIDE 11 OF 18</text>
         <text x="634" y="88" fill="#8F8F8A" font-size="11" font-weight="500" letter-spacing="1">NEXT SLIDE</text>
-        <rect x="634" y="100" width="300" height="169" rx="3" fill="#F7F6F2"/>
-        <path d="M652 120.5h264" stroke="#111110" stroke-opacity=".16"/>
-        <rect x="652" y="136" width="170" height="14" rx="2" fill="#111110"/><rect x="652" y="160" width="120" height="8" rx="2" fill="#B9B8B2"/>
-        <rect x="634" y="290" width="300" height="284" rx="3" fill="#1C1C1A"/>
+        <rect x="634" y="100" width="300" height="169" rx="3" fill="#F7F6F2"></rect>
+        <path d="M652 120.5h264" stroke="#111110" stroke-opacity=".16"></path>
+        <rect x="652" y="136" width="170" height="14" rx="2" fill="#111110"></rect><rect x="652" y="160" width="120" height="8" rx="2" fill="#B9B8B2"></rect>
+        <rect x="634" y="290" width="300" height="284" rx="3" fill="#1C1C1A"></rect>
         <text x="652" y="322" fill="#8F8F8A" font-size="11" font-weight="500" letter-spacing="1">SPEAKER NOTES</text>
-        <rect x="860" y="304" width="30" height="24" rx="3" fill="#2A2A28"/><text x="875" y="320" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500">A−</text>
-        <rect x="894" y="304" width="30" height="24" rx="3" fill="#2A2A28"/><text x="909" y="320" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500">A+</text>
+        <rect x="860" y="304" width="30" height="24" rx="3" fill="#2A2A28"></rect><text x="875" y="320" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500">A−</text>
+        <rect x="894" y="304" width="30" height="24" rx="3" fill="#2A2A28"></rect><text x="909" y="320" text-anchor="middle" fill="#F2F2EF" font-size="12" font-weight="500">A+</text>
         <text fill="#F2F2EF" font-size="22" lang="en"><tspan x="652" y="362">Open with the question,</tspan><tspan x="652" dy="32">then wait for a hand</tspan><tspan x="652" dy="32">to go up.</tspan></text>
         <text fill="#F2F2EF" font-size="22" lang="fr"><tspan x="652" y="362">Ouvrez sur la question,</tspan><tspan x="652" dy="32">puis attendez qu'une</tspan><tspan x="652" dy="32">main se lève.</tspan></text>
       </svg>
@@ -610,12 +614,12 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
   <div class="kicker"><span lang="en">02 · Present</span><span lang="fr">02 · Présenter</span></div>
   <h2><span lang="en">The keyboard steers the deck</span><span lang="fr">Le clavier pilote le deck</span></h2>
   <table class="keys">
-    <tr><td><kbd>→</kbd><kbd>Space</kbd></td><td><span lang="en">Next item, then next slide</span><span lang="fr">Élément suivant, puis slide suivante</span></td></tr>
+    <tbody><tr><td><kbd>→</kbd><kbd>Space</kbd></td><td><span lang="en">Next item, then next slide</span><span lang="fr">Élément suivant, puis slide suivante</span></td></tr>
     <tr><td><kbd>←</kbd></td><td><span lang="en">Back one item, then previous slide</span><span lang="fr">Un élément en arrière, puis slide précédente</span></td></tr>
     <tr><td><kbd>↓</kbd><kbd>↑</kbd></td><td><span lang="en">Next or previous slide, with every item shown</span><span lang="fr">Slide suivante ou précédente, tout affiché</span></td></tr>
     <tr><td><kbd>F</kbd><kbd>L</kbd></td><td><span lang="en">Fullscreen, language</span><span lang="fr">Plein écran, langue</span></td></tr>
     <tr><td><kbd>S</kbd><kbd>E</kbd></td><td><span lang="en">Presenter view, edit view</span><span lang="fr">Vue présentateur, vue d'édition</span></td></tr>
-  </table>
+  </tbody></table>
   <p class="small" style="margin:28px 0 0" lang="en">Move the pointer to the bottom-left corner for buttons and the full list.</p>
   <p class="small" style="margin:28px 0 0" lang="fr">Approchez le pointeur du coin en bas à gauche pour les boutons et la liste complète.</p>
   <div class="s-notes">
@@ -667,54 +671,54 @@ kbd{display:inline-block;min-width:1.3em;padding:9px 12px;border:1.5px solid var
     </div>
     <div class="window">
       <svg viewBox="0 0 960 600" role="img" aria-label="Drawing of the edit view in Suggest: thumbnails on the left, a slide with one element outlined in orange and a suggestion box beside it, speaker notes below, suggestions on the right with Copy prompt below them, and the buttons for the open suggestion in the toolbar">
-        <rect width="960" height="600" fill="#EFEFEC"/>
-        <rect width="960" height="44" fill="#fff"/><path d="M0 44.5h960" stroke="#D6D6D2"/>
+        <rect width="960" height="600" fill="#EFEFEC"></rect>
+        <rect width="960" height="44" fill="#fff"></rect><path d="M0 44.5h960" stroke="#D6D6D2"></path>
         <text x="18" y="28" fill="#111110" font-size="14" font-weight="600">my-talk</text>
-        <path transform="translate(540 14)" d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(566 14)" d="M8 3v10M3.5 8.5 8 13l4.5-4.5" stroke="#AEAEA9" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(592 14)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(618 14)" d="M3 8.5 6.5 12 13 4.5" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M646.5 12v20" stroke="#D6D6D2"/>
-        <rect x="658.5" y="10.5" width="118" height="23" rx="4" fill="none" stroke="#C9C9C5"/><rect x="706" y="13" width="68" height="18" rx="2" fill="#111110"/>
+        <path transform="translate(540 14)" d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(566 14)" d="M8 3v10M3.5 8.5 8 13l4.5-4.5" stroke="#AEAEA9" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(592 14)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(618 14)" d="M3 8.5 6.5 12 13 4.5" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M646.5 12v20" stroke="#D6D6D2"></path>
+        <rect x="658.5" y="10.5" width="118" height="23" rx="4" fill="none" stroke="#C9C9C5"></rect><rect x="706" y="13" width="68" height="18" rx="2" fill="#111110"></rect>
         <text x="682" y="26" text-anchor="middle" fill="#111110" font-size="12">Edit</text><text x="740" y="26" text-anchor="middle" fill="#fff" font-size="12">Suggest</text>
-        <path transform="translate(788 14)" d="M3 8a5 5 0 1 0 1.5-3.5L3 6V2.5M3 6h3.5" stroke="#AEAEA9" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(816 14)" d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="852" y="27" text-anchor="middle" fill="#111110" font-size="13">Save</text>
-        <path d="M890 15v14l11-7z" fill="#111110"/><rect x="920" y="15" width="18" height="13" rx="2" fill="none" stroke="#111110" stroke-width="1.5"/>
-        <rect x="0" y="45" width="118" height="525" fill="#FAFAF8"/><path d="M118.5 45v525" stroke="#D6D6D2"/>
-        <rect x="16" y="60" width="88" height="50" rx="2" fill="#0C0C0B"/><rect x="24" y="92" width="34" height="8" rx="1" fill="#F7F6F2"/>
-        <rect x="16" y="124" width="88" height="50" rx="2" fill="#F7F6F2" stroke="#111110" stroke-width="2"/><rect x="24" y="136" width="50" height="6" rx="1" fill="#111110"/>
-        <rect x="96" y="116" width="16" height="16" rx="2" fill="#111110"/><text x="104" y="128" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">1</text>
-        <rect x="16.5" y="188.5" width="87" height="49" rx="2" fill="#F7F6F2" stroke="#D6D6D2"/><rect x="24" y="200" width="40" height="6" rx="1" fill="#B9B8B2"/>
-        <rect x="16" y="252" width="88" height="50" rx="2" fill="#0C0C0B"/><rect x="24" y="284" width="28" height="8" rx="1" fill="#F7F6F2"/>
-        <rect x="16.5" y="316.5" width="87" height="49" rx="2" fill="#F7F6F2" stroke="#D6D6D2"/><rect x="24" y="328" width="46" height="6" rx="1" fill="#B9B8B2"/>
-        <rect x="142.5" y="66.5" width="559" height="314" fill="#F7F6F2" stroke="#CFCFCB"/>
+        <path transform="translate(788 14)" d="M3 8a5 5 0 1 0 1.5-3.5L3 6V2.5M3 6h3.5" stroke="#AEAEA9" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path transform="translate(816 14)" d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><text x="852" y="27" text-anchor="middle" fill="#111110" font-size="13">Save</text>
+        <path d="M890 15v14l11-7z" fill="#111110"></path><rect x="920" y="15" width="18" height="13" rx="2" fill="none" stroke="#111110" stroke-width="1.5"></rect>
+        <rect x="0" y="45" width="118" height="525" fill="#FAFAF8"></rect><path d="M118.5 45v525" stroke="#D6D6D2"></path>
+        <rect x="16" y="60" width="88" height="50" rx="2" fill="#0C0C0B"></rect><rect x="24" y="92" width="34" height="8" rx="1" fill="#F7F6F2"></rect>
+        <rect x="16" y="124" width="88" height="50" rx="2" fill="#F7F6F2" stroke="#111110" stroke-width="2"></rect><rect x="24" y="136" width="50" height="6" rx="1" fill="#111110"></rect>
+        <rect x="96" y="116" width="16" height="16" rx="2" fill="#111110"></rect><text x="104" y="128" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">1</text>
+        <rect x="16.5" y="188.5" width="87" height="49" rx="2" fill="#F7F6F2" stroke="#D6D6D2"></rect><rect x="24" y="200" width="40" height="6" rx="1" fill="#B9B8B2"></rect>
+        <rect x="16" y="252" width="88" height="50" rx="2" fill="#0C0C0B"></rect><rect x="24" y="284" width="28" height="8" rx="1" fill="#F7F6F2"></rect>
+        <rect x="16.5" y="316.5" width="87" height="49" rx="2" fill="#F7F6F2" stroke="#D6D6D2"></rect><rect x="24" y="328" width="46" height="6" rx="1" fill="#B9B8B2"></rect>
+        <rect x="142.5" y="66.5" width="559" height="314" fill="#F7F6F2" stroke="#CFCFCB"></rect>
         <text x="178" y="98" fill="#C2310A" font-size="9" font-weight="500" letter-spacing="1" lang="en">01 · WRITE</text>
         <text x="178" y="98" fill="#C2310A" font-size="9" font-weight="500" letter-spacing="1" lang="fr">01 · ÉCRIRE</text>
-        <path d="M178 108.5h488" stroke="#111110" stroke-opacity=".16"/>
+        <path d="M178 108.5h488" stroke="#111110" stroke-opacity=".16"></path>
         <text x="184" y="170" fill="#111110" font-size="30" font-weight="600" letter-spacing="-1" lang="en">A heading that says the point</text>
         <text x="184" y="170" fill="#111110" font-size="30" font-weight="600" letter-spacing="-1" lang="fr">Un titre qui dit l'essentiel</text>
-        <rect x="178" y="140" width="488" height="42" rx="2" fill="none" stroke="#FF9500" stroke-width="2.5"/>
-        <path d="M178 119h26a2 2 0 0 1 2 2v19h-28z" fill="#007AFF"/><text x="192" y="134" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">01</text>
-        <rect x="186.5" y="194.5" width="360" height="104" rx="4" fill="#fff" stroke="#C9C9C5"/>
+        <rect x="178" y="140" width="488" height="42" rx="2" fill="none" stroke="#FF9500" stroke-width="2.5"></rect>
+        <path d="M178 119h26a2 2 0 0 1 2 2v19h-28z" fill="#007AFF"></path><text x="192" y="134" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">01</text>
+        <rect x="186.5" y="194.5" width="360" height="104" rx="4" fill="#fff" stroke="#C9C9C5"></rect>
         <text x="202" y="220" fill="#6B6B66" font-size="13" lang="en">Slide 8 › h2 "A heading that says…"</text>
         <text x="202" y="220" fill="#6B6B66" font-size="13" lang="fr">Slide 8 › h2 "Un titre qui dit…"</text>
         <text x="202" y="248" fill="#111110" font-size="16" lang="en">Make this one line shorter</text>
         <text x="202" y="248" fill="#111110" font-size="16" lang="fr">Raccourcir cette ligne</text>
-        <path transform="translate(474 266)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
-        <rect x="506" y="260" width="28" height="28" rx="3" fill="#111110"/><path d="M520 281v-14m-6 6 6-6 6 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <rect x="119" y="412" width="607" height="158" fill="#fff"/><path d="M119 412.5h607" stroke="#D6D6D2"/>
+        <path transform="translate(474 266)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+        <rect x="506" y="260" width="28" height="28" rx="3" fill="#111110"></rect><path d="M520 281v-14m-6 6 6-6 6 6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        <rect x="119" y="412" width="607" height="158" fill="#fff"></rect><path d="M119 412.5h607" stroke="#D6D6D2"></path>
         <text x="142" y="440" fill="#6B6B66" font-size="11" font-weight="500" letter-spacing="1">SPEAKER NOTES</text>
-        <rect x="142" y="458" width="380" height="8" rx="2" fill="#C9C9C5"/><rect x="142" y="478" width="280" height="8" rx="2" fill="#C9C9C5"/>
-        <rect x="726" y="45" width="234" height="525" fill="#FAFAF8"/><path d="M726.5 45v525M726 88.5h234" stroke="#D6D6D2"/>
+        <rect x="142" y="458" width="380" height="8" rx="2" fill="#C9C9C5"></rect><rect x="142" y="478" width="280" height="8" rx="2" fill="#C9C9C5"></rect>
+        <rect x="726" y="45" width="234" height="525" fill="#FAFAF8"></rect><path d="M726.5 45v525M726 88.5h234" stroke="#D6D6D2"></path>
         <text x="744" y="72" fill="#111110" font-size="11" font-weight="500" letter-spacing="1">SUGGESTIONS</text>
         <text x="744" y="116" fill="#6B6B66" font-size="12" font-weight="600" lang="en">Slide 8 · A heading…</text>
         <text x="744" y="116" fill="#6B6B66" font-size="12" font-weight="600" lang="fr">Slide 8 · Un titre…</text>
         <text x="744" y="142" fill="#007AFF" font-size="11" font-weight="600">01</text>
         <text fill="#111110" font-size="14" lang="en"><tspan x="768" y="142">Make this one line</tspan><tspan x="768" dy="19">shorter</tspan></text>
         <text fill="#111110" font-size="14" lang="fr"><tspan x="768" y="142">Raccourcir cette</tspan><tspan x="768" dy="19">ligne</tspan></text>
-        <path d="M726 520.5h234" stroke="#D6D6D2"/>
-        <rect x="744" y="530" width="108" height="26" rx="3" fill="#111110"/><text x="798" y="548" text-anchor="middle" fill="#fff" font-size="13" font-weight="500">Copy prompt</text>
-        <path transform="translate(884 535)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="906" y="548" fill="#111110" font-size="13">Clear</text>
-        <rect y="570" width="960" height="30" fill="#EFEFEC"/><path d="M0 570.5h960" stroke="#D6D6D2"/>
+        <path d="M726 520.5h234" stroke="#D6D6D2"></path>
+        <rect x="744" y="530" width="108" height="26" rx="3" fill="#111110"></rect><text x="798" y="548" text-anchor="middle" fill="#fff" font-size="13" font-weight="500">Copy prompt</text>
+        <path transform="translate(884 535)" d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4" stroke="#111110" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><text x="906" y="548" fill="#111110" font-size="13">Clear</text>
+        <rect y="570" width="960" height="30" fill="#EFEFEC"></rect><path d="M0 570.5h960" stroke="#D6D6D2"></path>
         <text x="18" y="590" fill="#6B6B66" font-size="12">Slide 8 of 18</text>
-        <path transform="translate(878 577)" d="M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM6 3v10" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
-        <path transform="translate(904 577)" d="M3.5 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM5.5 5.5h5M5.5 8h5M5.5 10.5h3" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
-        <path transform="translate(930 577)" d="M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM10 3v10" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+        <path transform="translate(878 577)" d="M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM6 3v10" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+        <path transform="translate(904 577)" d="M3.5 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM5.5 5.5h5M5.5 8h5M5.5 10.5h3" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+        <path transform="translate(930 577)" d="M2.5 3h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM10 3v10" stroke="#6B6B66" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
       </svg>
     </div>
   </div>
@@ -1761,7 +1765,10 @@ Suggestion: <span class="w"><span lang="en">Make this heading shorter</span><spa
         .e-thumb-skip svg{stroke-width:.86}
         /* a slide's details, as smaller thumbnails set in under it */
         .e-subs{grid-column:2;display:grid;gap:6px;margin-top:6px}
-        .e-subs:empty{display:none}
+        .e-subs:empty,.e-thumb:not(.e-open)>.e-subs{display:none}
+        /* folded, the details are a stack behind their slide */
+        .e-thumb.e-stack:not(.e-open) .e-thumb-frame{box-shadow:0 0 0 1px rgba(0,0,0,.14),3px 3px 0 -1px #fff,3px 3px 0 0 rgba(0,0,0,.14),6px 6px 0 -1px #fff,6px 6px 0 0 rgba(0,0,0,.1)}
+        .e-thumb.e-stack:not(.e-open):hover .e-thumb-frame{box-shadow:0 0 0 1px rgba(0,0,0,.4),3px 3px 0 -1px #fff,3px 3px 0 0 rgba(0,0,0,.3),6px 6px 0 -1px #fff,6px 6px 0 0 rgba(0,0,0,.2)}
         .e-sub{position:relative;padding-left:14px;border-left:2px solid rgba(0,0,0,.14)}
         .e-sub .e-thumb-del{right:calc(15% + 4px)}
         .e-sub:hover .e-thumb-del{opacity:1}
@@ -2185,17 +2192,17 @@ Suggestion: <span class="w"><span lang="en">Make this heading shorter</span><spa
     });
   }
   // A thumbnail stands for a position in the deck, not for a slide: when slides move, each iframe is sent the slide now at
-  // its position, because an iframe that moves in the DOM reloads. Each is this file opened as ?view, loaded lazily
+  // its position, because an iframe that moves in the DOM reloads. Each is this file opened as ?view: see loadView
   function addThumb() {
     const n = ed.thumbs.length, t = document.createElement('div');
     t.className = 'e-thumb';
     t.draggable = true;
-    t.innerHTML = `<span class="e-thumb-n">${n + 1}</span><span class="e-thumb-frame"><iframe tabindex="-1" loading="lazy" title="Slide ${n + 1}"></iframe></span>` +
+    t.innerHTML = `<span class="e-thumb-n">${n + 1}</span><span class="e-thumb-frame"><iframe tabindex="-1" title="Slide ${n + 1}"></iframe></span>` +
       `<span class="e-thumb-skip">${icon('skip', 28)}</span><span class="e-thumb-count" hidden></span>` + tool('e-thumb-del', 'Delete slide', 'close', 12) +
       '<div class="e-subs"></div>';
     const f = t.querySelector('iframe'), del = t.querySelector('.e-thumb-del'), subs = t.lastChild;
     f.addEventListener('load', () => sendThumb(n));
-    f.src = here + '?view';
+    loadView(f);
     t.addEventListener('click', e => {
       const sub = e.target.closest('.e-sub');
       show(n, true, sub ? [...subs.children].indexOf(sub) : -1);
@@ -2218,6 +2225,38 @@ Suggestion: <span class="w"><span lang="en">Make this heading shorter</span><spa
     while (ed.thumbs.length > slides.length) ed.thumbs.pop().remove();
     ed.rail.classList.toggle('e-one', slides.length < 2);
     ed.dropSlide.disabled = det < 0 && slides.length < 2;
+    nextView();
+  }
+  // Each thumbnail loads the whole file, its images and fonts too, so they load two at a time, and only once they are
+  // near the rail's view: first the current slide's, then the others from the top. The details of a slide only show,
+  // and so only load, under the current slide
+  const views = { near: new Set(), loading: new Set(), seen: null };
+  function loadView(f) {
+    views.seen ||= new IntersectionObserver(seen => {
+      seen.forEach(e => e.isIntersecting ? views.near.add(e.target) : views.near.delete(e.target));
+      nextView();
+    }, { root: ed.rail, rootMargin: '300px 0px' });
+    views.seen.observe(f);
+  }
+  function nextView() {
+    views.loading.forEach(f => { if (!f.isConnected) views.loading.delete(f); });
+    views.near.forEach(f => {
+      if (!f.isConnected) {
+        views.near.delete(f);
+        views.seen.unobserve(f);
+      }
+    });
+    while (views.loading.size < 2) {
+      const mine = f => f.closest('.e-thumb') === ed.thumbs[i];
+      const all = [...views.near].sort((a, b) => mine(b) - mine(a) || (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const f = all.find(f => !views.loading.has(f));
+      if (!f) return;
+      views.near.delete(f);
+      views.seen.unobserve(f);
+      views.loading.add(f);
+      f.addEventListener('load', () => { views.loading.delete(f); nextView(); }, { once: true });
+      f.src = here + '?view';
+    }
   }
   function saveSuggestions() { local.set(ed.key, ed.items); }
   // before deleting: remember the suggestions, and offer them back for a few seconds
@@ -2541,7 +2580,10 @@ Suggestion: <span class="w"><span lang="en">Make this heading shorter</span><spa
       langButton.lastChild.textContent = cur.toUpperCase();
       langButton.setAttribute('aria-label', `Language: ${cur.toUpperCase()}, show ${nextLang().toUpperCase()}`);
     }
+    // the details unfold under the current slide and fold under the others: the current slide stays where it was
+    const was = ed.thumbs[i].getBoundingClientRect().top;
     ed.thumbs.forEach((t, n) => {
+      t.classList.toggle('e-open', n === i);
       t.classList.toggle('e-cur', n === i && det < 0);
       t.classList.toggle('e-skip', skips(slides[n]));
       t.querySelectorAll('.e-sub').forEach((sub, k) => {
@@ -2561,6 +2603,7 @@ Suggestion: <span class="w"><span lang="en">Make this heading shorter</span><spa
     ed.skip.setAttribute('aria-pressed', skips(shown || slides[i]));
     ed.skipped.hidden = !skips(slides[i]) && !skips(shown);
     ed.skipped.lastChild.textContent = skips(slides[i]) ? 'Skipped: not in the show' : 'Skipped: does not open in the show';
+    ed.rail.scrollTop += ed.thumbs[i].getBoundingClientRect().top - was;
     ed.thumbs[i].scrollIntoView({ block: 'nearest' });
     drawCounts();
     ed.marks.replaceChildren();
@@ -2606,7 +2649,8 @@ Suggestion: <span class="w"><span lang="en">Make this heading shorter</span><spa
     return `Improve the deck \`${file}\` with the suggestions below. Slides are the \`<section class="slide">\` elements, ` +
       'numbered from 1 in document order. ' + (items.some(placed) ? 'Positions are in the 1920×1080 slide frame, origin top left. ' : '') +
       'Each Element is a CSS selector for it in the deck as it was when suggested. ' + many + themed +
-      "Keep to the deck's existing conventions.\n\n" +
+      "Keep to the deck's existing conventions. A save from the edit view writes markup as the browser reads it (SVG " +
+      'elements with end tags, <tbody>, &amp; in attributes, data-skip=""): in a diff, those are not edits to undo.\n\n' +
       items.map((s, n) =>
         `## ${n + 1}. Slide ${s.slide + 1}${s.heading ? ': ' + s.heading : ''}\n\n` +
         (placed(s) ? `Where: ${s.kind === 'pin' ? `point x ${s.x}, y ${s.y}` : `box x ${s.x}-${s.x + s.w}, y ${s.y}-${s.y + s.h}`}, ` : 'On ') +
@@ -3030,7 +3074,7 @@ Suggestion: <span class="w"><span lang="en">Make this heading shorter</span><spa
     while (subs.children.length < count) {
       const k = subs.children.length, sub = document.createElement('div');
       sub.className = 'e-sub';
-      sub.innerHTML = `<span class="e-sub-frame"><iframe tabindex="-1" loading="lazy" title="Slide ${n + 1}, detail ${k + 1}"></iframe></span>` +
+      sub.innerHTML = `<span class="e-sub-frame"><iframe tabindex="-1" title="Slide ${n + 1}, detail ${k + 1}"></iframe></span>` +
         `<span class="e-thumb-skip">${icon('skip', 24)}</span>` + tool('e-thumb-del', 'Delete detail', 'close', 12);
       sub.lastChild.addEventListener('click', e => {
         e.stopPropagation();
@@ -3038,11 +3082,11 @@ Suggestion: <span class="w"><span lang="en">Make this heading shorter</span><spa
       });
       const f = sub.querySelector('iframe');
       f.addEventListener('load', () => { sub.loaded = true; sendView(f, bare(slides[n]).outerHTML, k); });
-      f.src = here + '?view';
       subs.append(sub);
-      // sub-thumbnails above the current slide push it down: it stays in view
-      if (n < i) ed.thumbs[i]?.scrollIntoView({ block: 'nearest' });
+      loadView(f);
     }
+    t.classList.toggle('e-stack', count > 0);
+    nextView();
     // one still loading gets the slide when it has loaded
     [...subs.children].forEach((sub, k) => { if (sub.loaded) sendView(sub.querySelector('iframe'), bare(slides[n]).outerHTML, k); });
   }

@@ -977,7 +977,10 @@
         .e-thumb-skip svg{stroke-width:.86}
         /* a slide's details, as smaller thumbnails set in under it */
         .e-subs{grid-column:2;display:grid;gap:6px;margin-top:6px}
-        .e-subs:empty{display:none}
+        .e-subs:empty,.e-thumb:not(.e-open)>.e-subs{display:none}
+        /* folded, the details are a stack behind their slide */
+        .e-thumb.e-stack:not(.e-open) .e-thumb-frame{box-shadow:0 0 0 1px rgba(0,0,0,.14),3px 3px 0 -1px #fff,3px 3px 0 0 rgba(0,0,0,.14),6px 6px 0 -1px #fff,6px 6px 0 0 rgba(0,0,0,.1)}
+        .e-thumb.e-stack:not(.e-open):hover .e-thumb-frame{box-shadow:0 0 0 1px rgba(0,0,0,.4),3px 3px 0 -1px #fff,3px 3px 0 0 rgba(0,0,0,.3),6px 6px 0 -1px #fff,6px 6px 0 0 rgba(0,0,0,.2)}
         .e-sub{position:relative;padding-left:14px;border-left:2px solid rgba(0,0,0,.14)}
         .e-sub .e-thumb-del{right:calc(15% + 4px)}
         .e-sub:hover .e-thumb-del{opacity:1}
@@ -1401,17 +1404,17 @@
     });
   }
   // A thumbnail stands for a position in the deck, not for a slide: when slides move, each iframe is sent the slide now at
-  // its position, because an iframe that moves in the DOM reloads. Each is this file opened as ?view, loaded lazily
+  // its position, because an iframe that moves in the DOM reloads. Each is this file opened as ?view: see loadView
   function addThumb() {
     const n = ed.thumbs.length, t = document.createElement('div');
     t.className = 'e-thumb';
     t.draggable = true;
-    t.innerHTML = `<span class="e-thumb-n">${n + 1}</span><span class="e-thumb-frame"><iframe tabindex="-1" loading="lazy" title="Slide ${n + 1}"></iframe></span>` +
+    t.innerHTML = `<span class="e-thumb-n">${n + 1}</span><span class="e-thumb-frame"><iframe tabindex="-1" title="Slide ${n + 1}"></iframe></span>` +
       `<span class="e-thumb-skip">${icon('skip', 28)}</span><span class="e-thumb-count" hidden></span>` + tool('e-thumb-del', 'Delete slide', 'close', 12) +
       '<div class="e-subs"></div>';
     const f = t.querySelector('iframe'), del = t.querySelector('.e-thumb-del'), subs = t.lastChild;
     f.addEventListener('load', () => sendThumb(n));
-    f.src = here + '?view';
+    loadView(f);
     t.addEventListener('click', e => {
       const sub = e.target.closest('.e-sub');
       show(n, true, sub ? [...subs.children].indexOf(sub) : -1);
@@ -1434,6 +1437,38 @@
     while (ed.thumbs.length > slides.length) ed.thumbs.pop().remove();
     ed.rail.classList.toggle('e-one', slides.length < 2);
     ed.dropSlide.disabled = det < 0 && slides.length < 2;
+    nextView();
+  }
+  // Each thumbnail loads the whole file, its images and fonts too, so they load two at a time, and only once they are
+  // near the rail's view: first the current slide's, then the others from the top. The details of a slide only show,
+  // and so only load, under the current slide
+  const views = { near: new Set(), loading: new Set(), seen: null };
+  function loadView(f) {
+    views.seen ||= new IntersectionObserver(seen => {
+      seen.forEach(e => e.isIntersecting ? views.near.add(e.target) : views.near.delete(e.target));
+      nextView();
+    }, { root: ed.rail, rootMargin: '300px 0px' });
+    views.seen.observe(f);
+  }
+  function nextView() {
+    views.loading.forEach(f => { if (!f.isConnected) views.loading.delete(f); });
+    views.near.forEach(f => {
+      if (!f.isConnected) {
+        views.near.delete(f);
+        views.seen.unobserve(f);
+      }
+    });
+    while (views.loading.size < 2) {
+      const mine = f => f.closest('.e-thumb') === ed.thumbs[i];
+      const all = [...views.near].sort((a, b) => mine(b) - mine(a) || (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      const f = all.find(f => !views.loading.has(f));
+      if (!f) return;
+      views.near.delete(f);
+      views.seen.unobserve(f);
+      views.loading.add(f);
+      f.addEventListener('load', () => { views.loading.delete(f); nextView(); }, { once: true });
+      f.src = here + '?view';
+    }
   }
   function saveSuggestions() { local.set(ed.key, ed.items); }
   // before deleting: remember the suggestions, and offer them back for a few seconds
@@ -1757,7 +1792,10 @@
       langButton.lastChild.textContent = cur.toUpperCase();
       langButton.setAttribute('aria-label', `Language: ${cur.toUpperCase()}, show ${nextLang().toUpperCase()}`);
     }
+    // the details unfold under the current slide and fold under the others: the current slide stays where it was
+    const was = ed.thumbs[i].getBoundingClientRect().top;
     ed.thumbs.forEach((t, n) => {
+      t.classList.toggle('e-open', n === i);
       t.classList.toggle('e-cur', n === i && det < 0);
       t.classList.toggle('e-skip', skips(slides[n]));
       t.querySelectorAll('.e-sub').forEach((sub, k) => {
@@ -1777,6 +1815,7 @@
     ed.skip.setAttribute('aria-pressed', skips(shown || slides[i]));
     ed.skipped.hidden = !skips(slides[i]) && !skips(shown);
     ed.skipped.lastChild.textContent = skips(slides[i]) ? 'Skipped: not in the show' : 'Skipped: does not open in the show';
+    ed.rail.scrollTop += ed.thumbs[i].getBoundingClientRect().top - was;
     ed.thumbs[i].scrollIntoView({ block: 'nearest' });
     drawCounts();
     ed.marks.replaceChildren();
@@ -1822,7 +1861,8 @@
     return `Improve the deck \`${file}\` with the suggestions below. Slides are the \`<section class="slide">\` elements, ` +
       'numbered from 1 in document order. ' + (items.some(placed) ? 'Positions are in the 1920×1080 slide frame, origin top left. ' : '') +
       'Each Element is a CSS selector for it in the deck as it was when suggested. ' + many + themed +
-      "Keep to the deck's existing conventions.\n\n" +
+      "Keep to the deck's existing conventions. A save from the edit view writes markup as the browser reads it (SVG " +
+      'elements with end tags, <tbody>, &amp; in attributes, data-skip=""): in a diff, those are not edits to undo.\n\n' +
       items.map((s, n) =>
         `## ${n + 1}. Slide ${s.slide + 1}${s.heading ? ': ' + s.heading : ''}\n\n` +
         (placed(s) ? `Where: ${s.kind === 'pin' ? `point x ${s.x}, y ${s.y}` : `box x ${s.x}-${s.x + s.w}, y ${s.y}-${s.y + s.h}`}, ` : 'On ') +
@@ -2246,7 +2286,7 @@
     while (subs.children.length < count) {
       const k = subs.children.length, sub = document.createElement('div');
       sub.className = 'e-sub';
-      sub.innerHTML = `<span class="e-sub-frame"><iframe tabindex="-1" loading="lazy" title="Slide ${n + 1}, detail ${k + 1}"></iframe></span>` +
+      sub.innerHTML = `<span class="e-sub-frame"><iframe tabindex="-1" title="Slide ${n + 1}, detail ${k + 1}"></iframe></span>` +
         `<span class="e-thumb-skip">${icon('skip', 24)}</span>` + tool('e-thumb-del', 'Delete detail', 'close', 12);
       sub.lastChild.addEventListener('click', e => {
         e.stopPropagation();
@@ -2254,11 +2294,11 @@
       });
       const f = sub.querySelector('iframe');
       f.addEventListener('load', () => { sub.loaded = true; sendView(f, bare(slides[n]).outerHTML, k); });
-      f.src = here + '?view';
       subs.append(sub);
-      // sub-thumbnails above the current slide push it down: it stays in view
-      if (n < i) ed.thumbs[i]?.scrollIntoView({ block: 'nearest' });
+      loadView(f);
     }
+    t.classList.toggle('e-stack', count > 0);
+    nextView();
     // one still loading gets the slide when it has loaded
     [...subs.children].forEach((sub, k) => { if (sub.loaded) sendView(sub.querySelector('iframe'), bare(slides[n]).outerHTML, k); });
   }

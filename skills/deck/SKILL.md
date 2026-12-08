@@ -50,7 +50,7 @@ Get the user's go-ahead on the outline. Restructuring an outline is cheap; restr
 
 **Never edit the `<style data-deck="engine">` or `<script data-deck="engine">` blocks.** They are replaced whole when the engine is updated (`npx github:roaldnefs/deckfile update <slug>/index.html`). If the engine truly can't do something, add CSS under the deck-specific heading. If behaviour is needed, add a separate small `<script>` after the engine's, and say why.
 
-The user can also change the deck from its edit view and save it. That first save rewrites some markup the way the browser reads it (self-closed SVG tags, `<tbody>`, entities), so don't take such changes in a diff for edits of theirs. Read the file again before changing a deck they may have saved.
+The user can also change the deck from its edit view and save it. A save writes the markup the way the browser reads it, so write it that way from the start, as the template does: SVG elements with end tags (`<path …></path>`, not `<path …/>`), `<tbody>` in tables, `&amp;` in attribute values, `data-skip=""`. Then a save changes only what the user changed. In a deck written otherwise, the first save rewrites those spots: don't take them in a diff for edits of theirs. Read the file again before changing a deck they may have saved.
 
 ### 4. Speaker notes
 

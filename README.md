@@ -286,7 +286,10 @@ it looks.
 - Click an element to select it, then move, duplicate or delete it from the
   toolbar.
 - Type in the notes pane to change the speaker notes.
-- A slide's details show as smaller thumbnails set in under it. Click one to
+- A slide's details show as smaller thumbnails set in under it, under the
+  current slide only; under the others they fold into a stack behind the
+  slide's thumbnail. Each thumbnail is the whole file, so they load two at a
+  time, only near the view, the current slide's first. Click a detail to
   edit the slide with that detail open: its text, its elements and its notes,
   as on a slide. While a detail is open, the toolbar's Skip and Delete act on
   it rather than on its slide: a skipped detail stays in the file and does not
@@ -450,9 +453,11 @@ Or copy or symlink [`skills/deck`](skills/deck) into `~/.claude/skills/`.
   does not stop a lock you start yourself or one your organisation enforces.
 - Speaker notes and the timer are in the presenter view, which needs a second
   window: allow pop-ups for the page.
-- The first save from the edit view rewrites some markup the way the browser
-  read it: self-closed SVG tags, `<tbody>` in tables, entities. Comments and
-  indentation stay, and later saves change only what you changed.
+- A save from the edit view writes the markup the way the browser read it:
+  SVG elements with end tags, `<tbody>` in tables, `&amp;` in attributes,
+  `data-skip=""`. Comments and indentation stay. Markup written that way, as
+  the template is, comes back from a save unchanged; otherwise the first save
+  rewrites those spots, and later saves change only what you changed.
 - Photos sit beside the file, so a deck with photos travels as a folder.
 - A public copy has the engine without the code of the edit view, which
   makes the file a good deal smaller. `update` puts the whole engine back;

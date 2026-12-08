@@ -1072,6 +1072,20 @@ test.describe('edit view', () => {
     expect(await Promise.all(frames.map(async f => (await f.contentFrame()).evaluate(() => window.shown)))).toEqual(heads.map(h => [h]));
   });
 
+  test('thumbnails load only near the rail\'s view, the current slide\'s first', async ({ page }) => {
+    const many = Array.from({ length: 40 }, (x, n) => `<section class="slide"><h2>S${n + 1}</h2></section>`).join('\n');
+    await showOnly(page, many);
+    await goTo(page, 29);
+    await page.keyboard.press('e');
+    await expect(thumbSlide(page, 29).locator('h2')).toHaveText('S30');
+    // each loads the whole file: those far from the view wait
+    const loaded = () => page.locator('.e-thumb > .e-thumb-frame iframe[src]').count();
+    expect(await loaded()).toBeLessThan(40);
+    await expect(page.locator('.e-thumb').nth(0).locator('iframe')).not.toHaveAttribute('src');
+    await page.locator('#edit-rail').evaluate(r => { r.scrollTop = 0; });
+    await expect(thumbSlide(page, 0).locator('h2')).toHaveText('S1');
+  });
+
   test('edit mode leaves no chrome in print', async ({ page }) => {
     const { pages: n } = await info(page);
     await page.keyboard.press('e');
@@ -2181,6 +2195,8 @@ test.describe('saving', () => {
     const source = readFileSync(deck, 'utf8');
     const first = await save(page);
     expect(await parsed(page, first)).toBe(await parsed(page, source));
+    // the template is written as a save writes it: not a character changes
+    expect(first).toBe(source);
     expect(first).toMatch(/^<!doctype html>\n<html[^>]*>\n<head>/i);
     expect(first).toMatch(/\n<\/body>\n<\/html>\n$/);
     // the second press does not ask again
@@ -3682,8 +3698,6 @@ test.describe('details', () => {
     const subs = page.locator('.e-thumb').nth(0).locator('.e-sub');
     await expect(subs).toHaveCount(2);
     await expect(page.locator('.e-thumb').nth(1).locator('.e-sub')).toHaveCount(0);
-    // each loads the whole deck, so only once it is near the rail's view, as the slide thumbnails do
-    await expect(subs.locator('iframe').nth(0)).toHaveAttribute('loading', 'lazy');
     await expect(page.frameLocator('.e-thumb:nth-child(1) .e-sub:nth-child(1) iframe').locator('.detail.open')).toHaveAttribute('id', 'd-one');
     await subs.nth(0).click();
     await expect(page.locator(OPEN)).toHaveAttribute('id', 'd-one');
@@ -3743,6 +3757,25 @@ test.describe('details', () => {
     await page.keyboard.press('Escape');
     await clickOn(page, '#d-one > p');
     await expect(page.locator('.e-crumb').first()).toHaveText('Detail 1');
+  });
+
+  test('the details show under the current slide only, folded as a stack under the others, and load once shown', async ({ page }) => {
+    await showOnly(page, DETAILED);
+    await goTo(page, 1);
+    await page.keyboard.press('e');
+    const first = page.locator('.e-thumb').nth(0), subs = first.locator('.e-sub');
+    await expect(subs).toHaveCount(2);
+    await expect(first).toHaveClass(/e-stack/);
+    await expect(subs.nth(0)).toBeHidden();
+    await expect(page.frameLocator('.e-thumb:nth-child(1) > .e-thumb-frame iframe').locator('.slide.current > h2')).toHaveText('Main');
+    await expect(subs.locator('iframe[src]')).toHaveCount(0);
+    await expect(page.locator('.e-thumb').nth(1)).not.toHaveClass(/e-stack/);
+    // on the slide, they unfold and load; on another, they fold again
+    await first.click();
+    await expect(subs.nth(0)).toBeVisible();
+    await expect(page.frameLocator('.e-thumb:nth-child(1) .e-sub:nth-child(2) iframe').locator('.detail.open')).toHaveAttribute('id', 'd-two');
+    await page.locator('.e-thumb').nth(1).click();
+    await expect(subs.nth(0)).toBeHidden();
   });
 
   test('the dimming behind a detail covers the whole slide, in thumbnails too', async ({ page }) => {
